@@ -2,7 +2,7 @@
 ### Build the Ubuntu 24.04 (console) rootfs of a MiSTer board
 #
 # Runs inside the chroot, started by create-ubuntu-rootfs.sh (FLOW=rootfs make build).
-# Expects in /: platform.sh (PLATFORM, ROOTFS_BOOT_DEV, ROOTFS_FALLBACK_DNS), hostname,
+# Expects in /: platform.sh (PLATFORM, ROOTFS_BOOT_DEV, ROOTFS_FALLBACK_DNS, ROOTFS_EXTRA_PACKAGES), hostname,
 # debian/*.deb (the kernel of FLOW=kernel make build) and optional mister-rootfs.tgz
 # (FLOW=mister make package: systemd units of Main_MiSTer and the board).  No questions;
 # the passwords of root, fpga and mister are set afterwards by create-ubuntu-rootfs.sh (chpasswd).
@@ -49,6 +49,12 @@ apt-get install -y \
     i2c-tools dosfstools python3 busybox-static \
     nano less iproute2 iputils-ping tzdata ca-certificates
 
+#### More packages of a lab RootFS (ROOTFS_EXTRA_PACKAGES, empty in the release image)
+if [ -n "${ROOTFS_EXTRA_PACKAGES:-}" ]; then
+    # shellcheck disable=SC2086
+    apt-get install -y $ROOTFS_EXTRA_PACKAGES
+fi
+
 #### Kernel modules (the same build as zImage on the FAT partition)
 debs=()
 for deb in /debian/linux-image-*.deb; do
@@ -79,7 +85,8 @@ EOT
 mkdir -p /media/fat
 
 #### Network: DHCP on eth0 (net.ifnames=0 in uEnv.txt).  Not with an NFS root: the kernel
-#### configured the interface (ip=...), a DHCP lease with another address would cut the root
+#### configured the interface (ip=...), a DHCP lease with another address would cut the root.
+#### The client ID is the MAC, as in U-Boot: each new card (new machine-id) keeps the address
 cat <<'EOT' > /etc/systemd/network/20-eth0.network
 [Match]
 Name=eth0
@@ -87,6 +94,9 @@ KernelCommandLine=!root=/dev/nfs
 
 [Network]
 DHCP=yes
+
+[DHCPv4]
+ClientIdentifier=mac
 EOT
 if [ -n "${ROOTFS_FALLBACK_DNS:-}" ]; then
     mkdir -p /etc/systemd/resolved.conf.d

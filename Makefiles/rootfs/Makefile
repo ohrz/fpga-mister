@@ -33,6 +33,8 @@ export ROOTFS_PASSWORD ROOTFS_MISTER_PASSWORD
 # DNS server when DHCP gives none (NFS root, no DHCP), empty: none
 ROOTFS_FALLBACK_DNS ?= $(LAB_FALLBACK_DNS)
 ROOTFS_HOSTNAME	?= mister-$(PLATFORM)
+# more Ubuntu packages for a lab RootFS (for example htop net-tools in lab.local.mk), empty: none
+ROOTFS_EXTRA_PACKAGES ?=
 
 # SD card image: boot files of FLOW=boot make copy, /media/fat of FLOW=mister make package
 SDIMAGE_BOOT	:= firmware/build/$(PLATFORM)/$(VIVADO_VER)/boot
@@ -62,6 +64,7 @@ help::
 	@echo '  ROOTFS_MISTER_PASSWORD=<pw>  user mister (default mister)'
 	@echo '  ROOTFS_HOSTNAME        (default $(ROOTFS_HOSTNAME))'
 	@echo '  ROOTFS_FALLBACK_DNS    DNS without DHCP, e.g. NFS root (default $(ROOTFS_FALLBACK_DNS))'
+	@echo '  ROOTFS_EXTRA_PACKAGES  more Ubuntu packages (default: none)'
 	@echo '  SDIMAGE_FAT_MB         size of the FAT32 partition (default $(SDIMAGE_FAT_MB))'
 	@echo '  BOARD_IP, SSH_KEYS     flash: the board (default $(BOARD_IP)), root keys of the new card (default $(SSH_KEYS))'
 	@echo '  platforms: $(SUPPORTED_PLATFORMS)'
@@ -86,8 +89,8 @@ build:
 
 #	host name and settings for the build script
 	echo "$(ROOTFS_HOSTNAME)" > $(STAGE)/hostname
-	printf 'export PLATFORM=%s\nexport ROOTFS_ARCH=%s\nexport ROOTFS_BOOT_DEV=%s\nexport ROOTFS_FALLBACK_DNS=%s\n'	\
-		"$(PLATFORM)" "$(ROOTFS_ARCH)" "$(ROOTFS_BOOT_DEV)" "$(ROOTFS_FALLBACK_DNS)" > $(STAGE)/platform.sh
+	printf 'export PLATFORM=%s\nexport ROOTFS_ARCH=%s\nexport ROOTFS_BOOT_DEV=%s\nexport ROOTFS_FALLBACK_DNS=%s\nexport ROOTFS_EXTRA_PACKAGES="%s"\n'	\
+		"$(PLATFORM)" "$(ROOTFS_ARCH)" "$(ROOTFS_BOOT_DEV)" "$(ROOTFS_FALLBACK_DNS)" "$(ROOTFS_EXTRA_PACKAGES)" > $(STAGE)/platform.sh
 
 	cd $(STAGE) && ./create-ubuntu-rootfs.sh
 
