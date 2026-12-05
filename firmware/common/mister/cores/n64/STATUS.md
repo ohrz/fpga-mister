@@ -4,7 +4,7 @@ Status per board and stage (stage meanings: `doc/PORTING.md` §3.0). Evidence: H
 FAIL, BLOCKED, NOT RUN, open. Add the result here after every measurement; `make test` checks the table, `make status`
 shows the overview of all cores. Commit `-` means the evidence comes from the public repository ohrz/fpga-mister (its hashes do not exist here).
 
-Profile: 2/3 of the original clocks, options as constants; first check without a profile: `doc/PORTING.md` §5.2.
+Profile: the original clocks (100 %, before 2/3), options as constants; first check without a profile: `doc/PORTING.md` §5.2.
 
 | Board | Stage | Evidence | Commit | Date | Measurement / Remark |
 |---|---|---|---|---|---|
